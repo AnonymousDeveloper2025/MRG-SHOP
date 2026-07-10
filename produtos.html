@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produtos — MRG SHOP</title>
+<link rel="icon" href="assets/img/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="diamonds" aria-hidden="true"></div>
+
+<header>
+  <a href="index.html" class="logo-link">
+    <img src="assets/img/logo.png" class="logo" alt="Logótipo MRG SHOP">
+    <span class="brand-word">MRG <span class="shop">SHOP</span></span>
+  </a>
+  <a href="index.html" class="voltar">← Voltar</a>
+</header>
+
+<div class="produtos-header">
+  <h1>Escolhe os teus <span class="shop">produtos</span></h1>
+  <p>Diamantes, contas, passe real e skins · pagamento simulado nesta demo</p>
+</div>
+
+<div id="loading">
+  <div class="gem-spin" data-gem aria-hidden="true"></div>
+  <p>A carregar produtos...</p>
+</div>
+
+<div id="categorias" style="display:none"></div>
+
+<div class="form-compra" id="form" style="display:none">
+  <h2>Finalizar compra (demo)</h2>
+  <p class="produto-sel" id="produto-sel"></p>
+
+  <div class="aviso">
+    ⚠️ <span><strong>Atenção:</strong> não coloques dados verdadeiros. Esta é apenas uma demonstração
+    de funcionamento da loja — nenhum pagamento real é processado.</span>
+  </div>
+
+  <form onsubmit="return false">
+    <div id="campos-dinamicos"></div>
+    <div class="campo">
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" placeholder="O teu nome" autocomplete="off">
+    </div>
+    <div class="campo">
+      <label for="msg">Mensagem <span class="opcional">(opcional)</span></label>
+      <textarea id="msg" placeholder="Alguma observação sobre o pedido..."></textarea>
+    </div>
+    <button class="btn" onclick="comprar()">Simular compra 💎</button>
+    <p id="feedback"></p>
+  </form>
+</div>
+
+<footer>© 2026 ∀𝓷𝓸𝓷𝔂𝓶𝓸𝓾𝓼 🎭𝓓𝓮𝓿𝓮𝓵𝓸𝓹𝓮𝓻</footer>
+
+<script src="script.js"></script>
+<script>
+/* definicao dos campos possiveis para cada tipo de produto */
+const camposDef = {
+  id:       {label:'ID Free Fire',            placeholder:'Ex: 123456789'},
+  nivel:    {label:'Nível atual do Passe',     placeholder:'Ex: 45'},
+  item:     {label:'Item / Skin pretendido',   placeholder:'Ex: Skin AK-47 Dragão'},
+  contacto: {label:'WhatsApp para contacto',   placeholder:'Ex: 9XX XXX XXX'}
+};
+
+const categorias = [
+  {
+    id:'diamantes', titulo:'💎 Diamantes',
+    desc:'Recarga direta e rápida para a tua conta.',
+    campos:['id'],
+    produtos:[
+      {nome:'100 Diamantes',  preco:'2.500 KZ',  emoji:'💎'},
+      {nome:'310 Diamantes',  preco:'7.000 KZ',  emoji:'💎'},
+      {nome:'520 Diamantes',  preco:'12.000 KZ', emoji:'💎'},
+      {nome:'1060 Diamantes', preco:'22.000 KZ', emoji:'💎'},
+      {nome:'2180 Diamantes', preco:'42.000 KZ', emoji:'💎'},
+      {nome:'5600 Diamantes', preco:'98.000 KZ', emoji:'💎'}
+    ]
+  },
+  {
+    id:'contas', titulo:'👑 Contas Gemadas',
+    desc:'Contas premium com skins raras e itens exclusivos.',
+    campos:['contacto'],
+    produtos:[
+      {nome:'Conta Bronze Rara',      preco:'15.000 KZ',  emoji:'🎮'},
+      {nome:'Conta Prata Gemada',     preco:'35.000 KZ',  emoji:'👑'},
+      {nome:'Conta Ouro Full Skins',  preco:'80.000 KZ',  emoji:'💠'},
+      {nome:'Conta Grandmaster',      preco:'150.000 KZ', emoji:'🏆'}
+    ]
+  },
+  {
+    id:'passe', titulo:'🎫 Passe Real',
+    desc:'Passe Elite com recompensas exclusivas da época atual.',
+    campos:['id','nivel'],
+    produtos:[
+      {nome:'Passe Real Elite',              preco:'5.500 KZ',  emoji:'🎫'},
+      {nome:'Passe Real Elite + 10 Níveis',  preco:'9.000 KZ',  emoji:'🎟️'},
+      {nome:'Passe Real Elite + 25 Níveis',  preco:'16.000 KZ', emoji:'🏅'}
+    ]
+  },
+  {
+    id:'skins', titulo:'🔥 Skins',
+    desc:'Skins de armas, personagens e conjuntos exclusivos.',
+    campos:['id','item'],
+    produtos:[
+      {nome:'Skin de Arma Aleatória',     preco:'3.000 KZ',  emoji:'🔫'},
+      {nome:'Skin de Personagem',         preco:'6.500 KZ',  emoji:'🧍'},
+      {nome:'Conjunto Bundle Completo',   preco:'18.000 KZ', emoji:'🎽'}
+    ]
+  }
+];
+
+let produtoSelecionado = null;
+let campoAtual = [];
+
+function requisitosTexto(campos){
+  return 'Requer: ' + campos.map(c => camposDef[c].label).join(' · ');
+}
+
+setTimeout(() => {
+  document.getElementById('loading').style.display = 'none';
+  const wrap = document.getElementById('categorias');
+  wrap.style.display = 'block';
+
+  wrap.innerHTML = categorias.map(cat => `
+    <section class="categoria">
+      <div class="categoria-head">
+        <h2>${cat.titulo}</h2>
+        <p>${cat.desc}</p>
+      </div>
+      <div class="grid-produtos">
+        ${cat.produtos.map(p => `
+          <div class="card">
+            <span class="badge">FREE FIRE</span>
+            <span class="gem-icon">${p.emoji}</span>
+            <h3>${p.nome}</h3>
+            <h2>${p.preco}</h2>
+            <p class="requisito">${requisitosTexto(cat.campos)}</p>
+            <button class="btn small" onclick='abrirForm(${JSON.stringify(p.nome)}, ${JSON.stringify(cat.id)})'>Comprar agora</button>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `).join('');
+}, 1500);
+
+function abrirForm(nomeProduto, categoriaId){
+  const cat = categorias.find(c => c.id === categoriaId);
+  produtoSelecionado = nomeProduto;
+  campoAtual = cat.campos;
+
+  document.getElementById('produto-sel').textContent = `Produto selecionado: ${nomeProduto}`;
+
+  const container = document.getElementById('campos-dinamicos');
+  container.innerHTML = campoAtual.map(c => `
+    <div class="campo">
+      <label for="campo-${c}">${camposDef[c].label}</label>
+      <input type="text" id="campo-${c}" placeholder="${camposDef[c].placeholder}" autocomplete="off">
+    </div>
+  `).join('');
+
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('form').style.display = 'block';
+  document.getElementById('form').scrollIntoView({behavior:'smooth'});
+}
+
+function comprar(){
+  const feedback = document.getElementById('feedback');
+  feedback.innerHTML = `<span class="gem-spin mini" data-gem></span> A processar pedido demo...`;
+  preencherGems();
+  setTimeout(() => {
+    feedback.innerHTML = `<span class="ok">✅ Demo:</span> pedido de ${produtoSelecionado} enviado! Em produção real, isto abriria o pagamento.`;
+  }, 2000);
+}
+</script>
+</body>
+</html>
